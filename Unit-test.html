@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Hunt Testing</title>
+    <link rel="stylesheet" href="css/test.css">
+    <script src="js/setQuestionType.js" defer></script>
+    <script src="js/Unit.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <h1>Treasure Hunt Testing</h1>
+        <a href="test.html">Back to Testing</a>
+    </nav>
+</header>
+
+
+<main>
+    <section id="unit-testing">
+        <h2>JavaScript Testing</h2>
+        <p>Testing the main features of the Treasure Hunt application.</p>
+
+        <label for="player-count">Number of Players:</label>
+        <input type="number" id="player-count" min="1" value="10">
+
+        <button type="button" id="run-tests">Run Tests</button>
+
+        <input id="answer" type="text" hidden>
+
+        <table id="test-results-table">
+            <thead>
+            <tr>
+                <th>Test</th>
+                <th>Expected</th>
+                <th>Computed</th>
+                <th>Passed</th>
+            </tr>
+            </thead>
+            <tbody id="test-results"></tbody>
+        </table>
+
+        <h2>Leaderboard Results</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Position</th>
+                <th>Player Name</th>
+                <th>Score</th>
+            </tr>
+            </thead>
+            <tbody id="leaderboard-results"></tbody>
+        </table>
+    </section>
+</main>
+
+<footer>
+    <p>Treasure Hunt Web Application</p>
+</footer>
+
+</body>
+
+</html>
