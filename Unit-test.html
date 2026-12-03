@@ -1,89 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Treasure Hunt Testing</title>
-
-    <!-- External stylesheet for the testing page's visual presentation -->
     <link rel="stylesheet" href="css/test.css">
-
-    <!--
-        setQuestionType.js
-        Loaded first and deferred so it executes after the HTML has been
-        fully parsed. This script provides the question-type logic that
-        the unit tests in Unit.js will exercise.
-    -->
     <script src="js/setQuestionType.js" defer></script>
-
-    <!--
-        Unit.js
-        The unit-testing harness for the Treasure Hunt application. It is
-        deferred and loaded after setQuestionType.js, ensuring the logic
-        under test is available before the tests run. This script binds
-        the "Run Tests" button, executes the test cases, writes the
-        results into the results table, and renders the leaderboard.
-    -->
     <script src="js/Unit.js" defer></script>
 </head>
+
 <body>
 
-<!-- ================= HEADER / NAVIGATION ================= -->
 <header>
     <nav>
-        <!-- Page title -->
         <h1>Treasure Hunt Testing</h1>
-
-        <!-- Navigation link back to the main testing page -->
         <a href="test.html">Back to Testing</a>
     </nav>
 </header>
 
-<!-- ================= MAIN CONTENT ================= -->
 <main>
-    <!--
-        Unit-testing section.
-        This section provides the controls for running the automated
-        unit tests and displays both the per-test results and the
-        generated leaderboard used to verify leaderboard logic.
-    -->
     <section id="unit-testing">
-
         <h2>JavaScript Testing</h2>
         <p>Testing the main features of the Treasure Hunt application.</p>
 
-        <!--
-            Player-count input.
-            Used to specify how many players the leaderboard test
-            should generate. Restricted to a minimum of 1 and defaults
-            to 10 players.
-        -->
         <label for="player-count">Number of Players:</label>
         <input type="number" id="player-count" min="1" value="10">
 
-        <!--
-            Run Tests button.
-            type="button" is used (rather than the default "submit")
-            to prevent any unintended form submission. Clicking this
-            button triggers the unit-test suite in Unit.js.
-        -->
         <button type="button" id="run-tests">Run Tests</button>
 
-        <!--
-            Hidden input used by the test harness to simulate or store
-            an answer value when testing the answer-checking logic.
-            It is hidden from the user because it exists purely for
-            testing purposes.
-        -->
         <input id="answer" type="text" hidden>
 
-        <!--
-            Test results table.
-            Each row produced by Unit.js represents one unit test and
-            shows: the test name, the expected value, the computed
-            value, and whether the test passed. The tbody is populated
-            dynamically by JavaScript.
-        -->
         <table id="test-results-table">
             <thead>
             <tr>
@@ -96,11 +43,6 @@
             <tbody id="test-results"></tbody>
         </table>
 
-        <!--
-            Leaderboard results section.
-            Displays the leaderboard generated during testing so the
-            sorting and ranking logic can be verified visually.
-        -->
         <h2>Leaderboard Results</h2>
         <table>
             <thead>
@@ -112,14 +54,13 @@
             </thead>
             <tbody id="leaderboard-results"></tbody>
         </table>
-
     </section>
 </main>
 
-<!-- ================= FOOTER ================= -->
 <footer>
     <p>Treasure Hunt Web Application</p>
 </footer>
 
 </body>
+
 </html>
