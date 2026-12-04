@@ -1,11 +1,15 @@
+
 /*-------------------- Retrieve Treasure Hunts --------------------*/
 
 async function getHunts() {
+
     try {
         const response = await fetch("https://codecyprus.org/th/api/list");
         const data = await response.json();
 
         let huntList = document.getElementById("hunt-list");
+
+        huntList.innerHTML = "";
 
         // Add available treasure hunts to the dropdown
         for (let i = 0; i < data.treasureHunts.length; i++) {
@@ -19,7 +23,11 @@ async function getHunts() {
         }
 
     } catch (error) {
+
         console.error("Error:", error);
+
+        document.getElementById("start-message").textContent =
+            "Unable to retrieve treasure hunts.";
     }
 }
 
@@ -27,6 +35,7 @@ async function getHunts() {
 /*-------------------- Game Session --------------------*/
 
 let sessionID = "";
+let locationTimer;
 
 getHunts();
 
@@ -41,7 +50,15 @@ async function startGame() {
 
     // Validate player name
     if (playerName.trim() === "") {
+
         alert("Please enter your name");
+        return;
+    }
+
+    // Validate selected treasure hunt
+    if (huntUUID === "") {
+
+        alert("Please select a treasure hunt");
         return;
     }
 
@@ -50,10 +67,6 @@ async function startGame() {
         + "?player=" + encodeURIComponent(playerName)
         + "&app=TreasureHunt"
         + "&treasure-hunt-id=" + encodeURIComponent(huntUUID);
-
-    console.log(encodeURIComponent(playerName));
-    console.log(huntUUID);
-    console.log(url);
 
     try {
         const response = await fetch(url);
@@ -69,10 +82,22 @@ async function startGame() {
             document.getElementById("start-message").textContent =
                 "Game started!!!";
 
-            console.log("sessionID: " + sessionID);
-            console.log("Game started successfully!");
+            // Disable game setup after starting
+            document.getElementById("start-game").disabled = true;
+            document.getElementById("player-name").disabled = true;
+            document.getElementById("hunt-list").disabled = true;
 
+            // Start GPS updates
+            clearInterval(locationTimer);
+
+            getLocation();
+
+            locationTimer = setInterval(getLocation, 10000);
+
+            // Retrieve game information
             await getQuestion();
+            await getScore();
+            await getLeaderboard();
 
         } else {
 
@@ -80,21 +105,23 @@ async function startGame() {
                 data.errorMessages[0];
         }
 
-        console.log(data.status);
-        console.log(data.session);
-
     } catch (error) {
+
         console.error("Error:", error);
 
         document.getElementById("start-message").textContent =
-            "Something went wrong! Please try again";
+            "Something went wrong! Please try again.";
     }
 }
 
 
-/*-------------------- Retrieve Questions --------------------*/
+/*-------------------- Get Questions --------------------*/
 
 async function getQuestion() {
+
+    // Disable buttons while retrieving the question
+    document.getElementById("submit-answer").disabled = true;
+    document.getElementById("skip-question").disabled = true;
 
     // Make the API URL
     let url = "https://codecyprus.org/th/api/question"
@@ -119,6 +146,10 @@ async function getQuestion() {
 
                 document.getElementById("submit-answer").disabled = true;
                 document.getElementById("skip-question").disabled = true;
+                document.getElementById("answer").disabled = true;
+
+                // Stop GPS updates
+                clearInterval(locationTimer);
 
                 return;
             }
@@ -131,6 +162,16 @@ async function getQuestion() {
             document.getElementById("question-title").textContent =
                 "Question " + (data.currentQuestionIndex + 1)
                 + " of " + data.numOfQuestions;
+
+            // Set the appropriate question type
+            setQuestionType(data.questionType);
+
+            // Check whether location is required
+            if (data.requiresLocation === true) {
+
+                document.getElementById("location-status").textContent =
+                    "Location required for this question";
+            }
 
             // Control the skip button
             document.getElementById("skip-question").disabled =
@@ -146,10 +187,62 @@ async function getQuestion() {
         }
 
     } catch (error) {
+
         console.error("Error:", error);
 
         document.getElementById("question-text").textContent =
             "Unable to retrieve question. Please try again.";
+    }
+}
+
+
+/*-------------------- Question Types --------------------*/
+
+function setQuestionType(questionType) {
+
+    let answerInput = document.getElementById("answer");
+
+    // Reset the answer input
+    answerInput.type = "text";
+    answerInput.value = "";
+    answerInput.step = "any";
+
+    // Boolean question
+    if (questionType === "BOOLEAN") {
+
+        answerInput.placeholder = "Enter True or False";
+
+    }
+
+    // Integer question
+    else if (questionType === "INTEGER") {
+
+        answerInput.type = "number";
+        answerInput.step = "1";
+        answerInput.placeholder = "Enter a whole number";
+
+    }
+
+    // Numeric question
+    else if (questionType === "NUMERIC") {
+
+        answerInput.type = "number";
+        answerInput.step = "any";
+        answerInput.placeholder = "Enter a number";
+
+    }
+
+    // Multiple choice question
+    else if (questionType === "MCQ") {
+
+        answerInput.placeholder = "Enter A, B, C or D";
+
+    }
+
+    // Text question
+    else {
+
+        answerInput.placeholder = "Enter your answer";
     }
 }
 
@@ -166,12 +259,14 @@ async function submitAnswer(event) {
 
     // Validate the game session
     if (sessionID === "") {
+
         alert("Please start the game first");
         return;
     }
 
     // Validate the player's answer
     if (answer.trim() === "") {
+
         alert("Please enter an answer");
         return;
     }
@@ -201,6 +296,10 @@ async function submitAnswer(event) {
                 await getQuestion();
             }
 
+            // Update score and leaderboard
+            await getScore();
+            await getLeaderboard();
+
         } else {
 
             document.getElementById("answer-feedback").textContent =
@@ -208,6 +307,7 @@ async function submitAnswer(event) {
         }
 
     } catch (error) {
+
         console.error("Error:", error);
 
         document.getElementById("answer-feedback").textContent =
@@ -222,6 +322,7 @@ async function skipQuestion() {
 
     // Validate the game session
     if (sessionID === "") {
+
         alert("Please start the game first");
         return;
     }
@@ -248,6 +349,10 @@ async function skipQuestion() {
             // Get the next question
             await getQuestion();
 
+            // Update score and leaderboard
+            await getScore();
+            await getLeaderboard();
+
         } else {
 
             document.getElementById("answer-feedback").textContent =
@@ -255,13 +360,214 @@ async function skipQuestion() {
         }
 
     } catch (error) {
+
         console.error("Error:", error);
 
         document.getElementById("answer-feedback").textContent =
-            "Unable to skip Question!";
+            "Unable to skip question!";
     }
 }
 
+
+/*-------------------- Get Score --------------------*/
+
+async function getScore() {
+
+    // Make the API URL
+    let url = "https://codecyprus.org/th/api/score"
+        + "?session=" + encodeURIComponent(sessionID);
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        console.log(data);
+
+        if (data.status === "OK") {
+
+            // Display the player's current score
+            document.getElementById("score").textContent =
+                data.score + " Points";
+
+        } else {
+
+            console.log(data.errorMessages[0]);
+        }
+
+    } catch (error) {
+
+        console.error("Error:", error);
+    }
+}
+
+
+/*-------------------- Player Location --------------------*/
+
+function getLocation() {
+
+    // Check whether the browser supports GPS
+    if (!navigator.geolocation) {
+
+        document.getElementById("location-status").textContent =
+            "GPS not supported";
+
+        return;
+    }
+
+    // Retrieve the player's current location
+    navigator.geolocation.getCurrentPosition(
+
+        async function (position) {
+
+            // Retrieve latitude and longitude
+            let latitude = position.coords.latitude;
+            let longitude = position.coords.longitude;
+
+            // Make the API URL
+            let url = "https://codecyprus.org/th/api/location"
+                + "?session=" + encodeURIComponent(sessionID)
+                + "&latitude=" + latitude
+                + "&longitude=" + longitude;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                console.log(data);
+
+                if (data.status === "OK") {
+
+                    document.getElementById("location-status").textContent =
+                        "GPS Connected";
+
+                } else {
+
+                    document.getElementById("location-status").textContent =
+                        data.errorMessages[0];
+                }
+
+            } catch (error) {
+
+                console.error("Error:", error);
+
+                document.getElementById("location-status").textContent =
+                    "Unable to send location";
+            }
+        },
+
+        // Handle location errors
+        function () {
+
+            document.getElementById("location-status").textContent =
+                "Location unavailable or permission denied";
+        }
+    );
+}
+
+
+/*-------------------- Leaderboard --------------------*/
+
+async function getLeaderboard() {
+
+    // Make the API URL
+    let url = "https://codecyprus.org/th/api/leaderboard"
+        + "?session=" + encodeURIComponent(sessionID)
+        + "&sorted=true"
+        + "&limit=10";
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        console.log(data);
+
+        if (data.status === "OK") {
+
+            let leaderboard = document.getElementById(
+                "leaderboard-status"
+            );
+
+            // Clear previous rankings
+            leaderboard.textContent = "";
+
+            // Create an ordered list
+            let list = document.createElement("ol");
+
+            // Add players and scores to the leaderboard
+            for (let i = 0; i < data.leaderboard.length; i++) {
+
+                let player = document.createElement("li");
+
+                player.textContent =
+                    data.leaderboard[i].player
+                    + " - "
+                    + data.leaderboard[i].score
+                    + " Points";
+
+                list.appendChild(player);
+            }
+
+            // Display the leaderboard
+            leaderboard.replaceWith(list);
+            list.id = "leaderboard-status";
+
+        } else {
+
+            document.getElementById("leaderboard-status").textContent =
+                data.errorMessages[0];
+        }
+
+    } catch (error) {
+
+        console.error("Error:", error);
+
+        document.getElementById("leaderboard-status").textContent =
+            "Unable to retrieve leaderboard";
+    }
+}
+
+/*-------------------- QR Code Scanner --------------------*/
+
+function scanQRCode() {
+
+    let preview = document.getElementById("preview");
+
+    preview.hidden = false;
+
+    let scanner = new Instascan.Scanner({
+        video: preview
+    });
+
+    // Retrieve available cameras
+    Instascan.Camera.getCameras().then(function (cameras) {
+
+        if (cameras.length > 0) {
+
+            scanner.start(cameras[0]);
+
+        } else {
+
+            alert("No camera found");
+            preview.hidden = true;
+        }
+
+    }).catch(function (error) {
+
+        console.error(error);
+        preview.hidden = true;
+        alert("Unable to access camera");
+    });
+
+    // Retrieve scanned QR code content
+    scanner.addListener("scan", function (content) {
+
+        document.getElementById("answer").value = content;
+
+        scanner.stop();
+
+        preview.hidden = true;
+    });
+}
 
 /*-------------------- Initial Button States --------------------*/
 
@@ -283,3 +589,7 @@ document.getElementById("answer-form")
 // Skip question button
 document.getElementById("skip-question")
     .addEventListener("click", skipQuestion);
+
+// QR scanner button
+document.getElementById("scan-qr")
+    .addEventListener("click", scanQRCode);
