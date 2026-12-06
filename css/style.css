@@ -157,7 +157,7 @@ section p {
     color: #ffb627;
 }
 
-#team p {
+#team > p {
     color: white;
 }
 
@@ -170,6 +170,7 @@ section p {
 
 .team-member {
     background-color: white;
+    color: #263238;
     padding: 25px;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
@@ -178,6 +179,26 @@ section p {
 .team-member h3 {
     color: #142d4e;
     margin-bottom: 10px;
+}
+
+/*Team Member Role*/
+
+.team-member .role {
+    color: #2874a6;
+    font-weight: bold;
+    margin: 8px 0;
+
+}
+
+/*Team Member Description*/
+
+.team-member .description {
+    font-style: italic;
+    font-size: 14px;
+    color: #555555;
+    line-height: 1.5;
+    margin-top: 10px;
+
 }
 
 /* Final Play Section */
