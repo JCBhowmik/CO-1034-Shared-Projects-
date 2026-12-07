@@ -99,6 +99,8 @@ async function startGame() {
             await getScore();
             await getLeaderboard();
 
+            document.querySelector(".question-section").scrollIntoView({ behavior:"smooth" });
+
         } else {
 
             document.getElementById("start-message").textContent =
