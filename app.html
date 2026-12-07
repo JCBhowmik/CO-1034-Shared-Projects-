@@ -164,13 +164,24 @@
                 >
 
 
-                <!-- QR Code Scanner Button -->
-                <button type="button" id="scan-qr">
-                    Scan QR Code
-                </button>
+                <!-- QR Camera Controls -->
+                <div class="camera-controls">
+
+                    <button type="button" id="scan-qr">
+                        Scan QR Code
+                    </button>
+
+                    <button type="button" id="switch-camera"
+                            title="Switch Camera"
+                            aria-label="Switch Camera"
+                            disabled>
+                        ⇄
+                    </button>
+
+                </div>
 
                 <!-- Camera Preview -->
-                <video id="preview" hidden></video>
+                <video id="preview" hidden playsinline></video>
 
                 <!-- Submit button used to send the player's answer.
                      It starts disabled and JavaScript can enable it
@@ -184,6 +195,7 @@
             <!-- SKIP BUTTON
                  Allows the player to skip the current question.
                  It starts disabled until JavaScript enables it -->
+
             <button type="button" id="skip-question" disabled>
                 Skip Question
             </button>

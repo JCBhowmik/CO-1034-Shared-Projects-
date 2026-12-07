@@ -1,6 +1,6 @@
 
 /*-------------------- Retrieve Treasure Hunts --------------------*/
-
+/* global Instascan*/
 async function getHunts() {
 
     try {
@@ -528,45 +528,80 @@ async function getLeaderboard() {
 
 /*-------------------- QR Code Scanner --------------------*/
 
-function scanQRCode() {
+let cameraIndex = 0;
+let cameraArray;
 
-    let preview = document.getElementById("preview");
+let preview = document.getElementById("preview");
+
+let scanner = new Instascan.Scanner({
+    video: preview
+});
+
+// Retrieve scanned QR code content
+scanner.addListener("scan", function (content) {
+
+    console.log(content);
+
+    document.getElementById("answer").value = content;
+
+    scanner.stop();
+
+    preview.hidden = true;
+
+    document.getElementById("switch-camera").disabled = true;
+});
+
+
+// Initialize the cameras
+function scanQRCode() {
 
     preview.hidden = false;
 
-    let scanner = new Instascan.Scanner({
-        video: preview
-    });
-
-    // Retrieve available cameras
     Instascan.Camera.getCameras().then(function (cameras) {
+
+        cameraArray = cameras;
 
         if (cameras.length > 0) {
 
+            cameraIndex = 0;
+
             scanner.start(cameras[0]);
+
+            document.getElementById("switch-camera").disabled = false;
 
         } else {
 
-            alert("No camera found");
+            alert("No cameras found.");
             preview.hidden = true;
         }
 
-    }).catch(function (error) {
+    }).catch(function (e) {
 
-        console.error(error);
-        preview.hidden = true;
-        alert("Unable to access camera");
-    });
-
-    // Retrieve scanned QR code content
-    scanner.addListener("scan", function (content) {
-
-        document.getElementById("answer").value = content;
-
-        scanner.stop();
-
+        alert(e);
         preview.hidden = true;
     });
+}
+
+
+/*-------------------- Switch Camera --------------------*/
+
+function switchCamera() {
+
+    // Cycle through the available cameras
+    if (cameraIndex < cameraArray.length - 1) {
+
+        cameraIndex++;
+
+    } else {
+
+        cameraIndex = 0;
+    }
+
+    // Find the next camera to use
+    let camera = cameraArray[cameraIndex];
+
+    // Start the newly selected camera
+    scanner.start(camera);
 }
 
 /*-------------------- Initial Button States --------------------*/
@@ -593,3 +628,7 @@ document.getElementById("skip-question")
 // QR scanner button
 document.getElementById("scan-qr")
     .addEventListener("click", scanQRCode);
+
+// Switch camera button
+document.getElementById("switch-camera")
+    .addEventListener("click", switchCamera);
