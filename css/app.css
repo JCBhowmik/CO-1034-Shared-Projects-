@@ -169,6 +169,11 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 #submit-answer {
     background-color: #ffc857;
     color: #142d4e;
@@ -182,8 +187,8 @@ button {
     background-color: #e8eef5;
     color: #142d4e;
     margin-top: 12px;
-}
 
+}
 #skip-question:hover {
     background-color: #d6e2ef;
 }
@@ -243,3 +248,9 @@ footer {
         font-size: 25px;
     }
 }
+#preview {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 8px;
+}
+

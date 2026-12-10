@@ -31,7 +31,6 @@ async function getHunts() {
     }
 }
 
-
 /*-------------------- Game Session --------------------*/
 
 let sessionID = "";
@@ -546,11 +545,7 @@ scanner.addListener("scan", function (content) {
 
     document.getElementById("answer").value = content;
 
-    scanner.stop();
-
-    preview.hidden = true;
-
-    document.getElementById("switch-camera").disabled = true;
+    stopQRCode()
 });
 
 
@@ -570,6 +565,7 @@ function scanQRCode() {
             scanner.start(cameras[0]);
 
             document.getElementById("switch-camera").disabled = false;
+            document.getElementById("stop-qr").disabled = false;
 
         } else {
 
@@ -606,6 +602,18 @@ function switchCamera() {
     scanner.start(camera);
 }
 
+
+//   Stop qr scanning
+
+function stopQRCode()
+{
+    scanner.stop();
+    preview.hidden = true;
+    document.getElementById("switch-camera").disabled = true;
+    document.getElementById("stop-qr").disabled = true;
+
+}
+
 /*-------------------- Initial Button States --------------------*/
 
 // Disable answer and skip buttons before starting the game
@@ -634,3 +642,6 @@ document.getElementById("scan-qr")
 // Switch camera button
 document.getElementById("switch-camera")
     .addEventListener("click", switchCamera);
+// Stop the QR Scanner
+document.getElementById("stop-qr")
+.addEventListener("click", stopQRCode);
